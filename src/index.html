@@ -661,6 +661,46 @@
       margin-top: 14px;
     }
 
+    /* ══ PLAN DANS RÉSULTATS ══ */
+    .plan-phase-result {
+      display: flex;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(123,92,255,0.08);
+    }
+    .plan-phase-result:last-child { border-bottom: none; }
+    .plan-phase-emoji {
+      font-size: 24px;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(123,92,255,0.08);
+      border: 1px solid rgba(123,92,255,0.15);
+      border-radius: 14px;
+      flex-shrink: 0;
+    }
+    .plan-phase-content { flex: 1; }
+    .plan-phase-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--t);
+      margin-bottom: 6px;
+    }
+    .plan-phase-steps {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .plan-phase-steps li {
+      font-size: 12.5px;
+      color: var(--t3);
+      line-height: 1.6;
+    }
+
     /* ══ SCROLLBAR ══ */
     ::-webkit-scrollbar { width: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -1024,77 +1064,147 @@
       goTo(3)
     }
 
-    /* ══ GÉNÉRATION SIMULÉE ══ */
+    /* ══ GÉNÉRATION RÉELLE VIA API ══ */
     const STEPS = ['step-site','step-accroche','step-post','step-email','step-visuel']
+    let generatedSiteUrl = ''
+    let generatedLivrables = null
 
-    function startGeneration() {
-      let i = 0
-      function nextStep() {
-        if (i > 0) {
-          const prev = document.getElementById(STEPS[i-1])
+    async function startGeneration() {
+      // Animation progressive des étapes
+      animateSteps(0)
+
+      // Appel API réel
+      try {
+        const response = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(userData)
+        })
+
+        const result = await response.json()
+
+        if (result.success) {
+          generatedLivrables = result.livrables
+          generatedSiteUrl = result.livrables.siteUrl || ''
+          // Attendre que l'animation soit finie avant de montrer les résultats
+          await waitForAnimation()
+          showRealResults(result.livrables)
+        } else {
+          animateSteps(0) // quand même finir l'animation
+          await waitForAnimation()
+          showToast('Erreur : ' + (result.error || 'réponse invalide') + ' ✦')
+          goTo(2) // retourner au formulaire
+        }
+      } catch (err) {
+        await waitForAnimation()
+        showToast('Erreur de connexion — vérifie ta connexion internet ✦')
+        goTo(2)
+      }
+    }
+
+    let animResolve = null
+    function animateSteps(stepIndex) {
+      if (stepIndex > 0 && stepIndex <= STEPS.length) {
+        const prev = document.getElementById(STEPS[stepIndex - 1])
+        if (prev) {
           prev.classList.remove('active')
           prev.classList.add('done')
           prev.querySelector('.l-step-status').textContent = '✓'
         }
-        if (i >= STEPS.length) { setTimeout(showResults, 600); return }
-
-        const el = document.getElementById(STEPS[i])
+      }
+      if (stepIndex >= STEPS.length) {
+        if (animResolve) animResolve()
+        return
+      }
+      const el = document.getElementById(STEPS[stepIndex])
+      if (el) {
         el.classList.add('active')
         el.querySelector('.l-step-status').innerHTML = '<span class="step-spinner"></span>'
-        i++
-        setTimeout(nextStep, 1400 + Math.random() * 600)
       }
-      setTimeout(nextStep, 400)
+      setTimeout(function() { animateSteps(stepIndex + 1) }, 1200 + Math.random() * 600)
     }
 
-    /* ══ RÉSULTATS ══ */
-    function showResults() {
-      const { prenom, domaine, offre, cible, objectif } = userData
-      const container = document.getElementById('resultLivrables')
-
-      const livrables = [
-        {
-          icon: '🌐',
-          tag: 'Page web',
-          text: `${prenom} — ${domaine}\n\n"${offre} pour ${cible}.\n${objectif}."`,
-        },
-        {
-          icon: '✍️',
-          tag: 'Accroche',
-          text: `Tu en as assez de ${cible.toLowerCase().replace('des ','')} sans résultats ?\n${offre} change ça — en moins de 30 jours.`,
-        },
-        {
-          icon: '📱',
-          tag: 'Post réseaux',
-          text: `Je m'appelle ${prenom}.\nJe travaille avec ${cible} pour les aider à ${offre.toLowerCase()}.\n\nMon objectif : ${objectif.toLowerCase()}.\n\nTu veux qu'on en parle ? ↓`,
-        },
-        {
-          icon: '📧',
-          tag: 'Email de bienvenue',
-          text: `Bienvenue, [Prénom] !\n\nJe suis ${prenom}, et mon travail c'est simple : aider ${cible} à ${offre.toLowerCase()}.\n\nDans cet email, tu vas découvrir exactement comment je fais ça.\n\nÀ tout de suite,\n${prenom}`,
-        },
-      ]
-
-      container.innerHTML = ''
-      livrables.forEach((l, idx) => {
-        const div = document.createElement('div')
-        div.className = 'livrable-card'
-        div.style.animationDelay = `${idx * 0.12}s`
-        div.innerHTML = `
-          <div class="livrable-head">
-            <span>${l.icon}</span>
-            <span class="livrable-tag">${l.tag}</span>
-          </div>
-          <div class="livrable-text">${l.text}</div>
-        `
-        container.appendChild(div)
+    function waitForAnimation() {
+      return new Promise(function(resolve) {
+        animResolve = resolve
+        setTimeout(resolve, 7000) // timeout max 7s
       })
+    }
+
+    /* ══ RÉSULTATS RÉELS ══ */
+    function showRealResults(livrables) {
+      const container = document.getElementById('resultLivrables')
+      container.innerHTML = ''
+
+      // 1. Plan d'action
+      if (livrables.plan && livrables.plan.length > 0) {
+        var planHtml = ''
+        livrables.plan.forEach(function(phase) {
+          var stepsHtml = phase.steps.map(function(s) {
+            return '<li>' + escapeHtml(s) + '</li>'
+          }).join('')
+          planHtml += '<div class="plan-phase-result">'
+            + '<div class="plan-phase-emoji">' + (phase.emoji || '✦') + '</div>'
+            + '<div class="plan-phase-content">'
+            + '<div class="plan-phase-title">' + escapeHtml(phase.phase) + '</div>'
+            + '<ol class="plan-phase-steps">' + stepsHtml + '</ol>'
+            + '</div></div>'
+        })
+        container.appendChild(createCard('🗺️', 'Plan d\'action', planHtml, 0))
+      }
+
+      // 2. Accroche
+      if (livrables.accroche) {
+        container.appendChild(createCard('✍️', 'Accroche', '<p class="livrable-text">' + escapeHtml(livrables.accroche) + '</p>', 1))
+      }
+
+      // 3. Post réseaux sociaux
+      if (livrables.post) {
+        var postHtml = livrables.post.split('\n').map(function(line) {
+          return line.trim() ? '<p class="livrable-text">' + escapeHtml(line) + '</p>' : ''
+        }).join('')
+        container.appendChild(createCard('📱', 'Post LinkedIn / Instagram', postHtml, 2))
+      }
+
+      // 4. Email de bienvenue
+      if (livrables.email) {
+        var emailHtml = livrables.email.split('\n').map(function(line) {
+          return line.trim() ? '<p class="livrable-text">' + escapeHtml(line) + '</p>' : '<br>'
+        }).join('')
+        container.appendChild(createCard('📧', 'Email de bienvenue', emailHtml, 3))
+      }
 
       goTo(4)
     }
 
-    function voirSite()  { showToast('Ouverture de ton site… ✦') }
-    function voirPlan()  { showToast('Ton plan stratégique arrive ✦') }
+    function createCard(icon, tag, contentHtml, idx) {
+      var div = document.createElement('div')
+      div.className = 'livrable-card'
+      div.style.animationDelay = (idx * 0.12) + 's'
+      div.innerHTML = '<div class="livrable-head"><span>' + icon + '</span><span class="livrable-tag">' + tag + '</span></div>' + contentHtml
+      return div
+    }
+
+    function escapeHtml(text) {
+      var div = document.createElement('div')
+      div.textContent = text
+      return div.innerHTML
+    }
+
+    function voirSite() {
+      if (generatedSiteUrl) {
+        window.open(generatedSiteUrl, '_blank')
+      } else {
+        showToast('Site en cours de génération… ✦')
+      }
+    }
+    function voirPlan() {
+      // Scroll to the plan card in results
+      var planCard = document.querySelector('.livrable-card')
+      if (planCard) {
+        planCard.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }
+    }
 
     /* ══ TOAST ══ */
     function showToast(msg) {
