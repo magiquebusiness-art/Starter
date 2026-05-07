@@ -12,10 +12,11 @@ const CORS = {
 };
 
 // ── PROMPT SYSTÈME POUR L'IA ────────────────────────────────────
-const AI_SYSTEM_PROMPT = `Tu es NyXia, une IA experte en stratégie de lancement pour entrepreneurs en ligne.
-Tu aides les créateurs de produits digitaux, formateurs, consultants et auteurs à démarrer leur activité.
-Tu réponds UNIQUEMENT en JSON valide, sans texte avant ou après.
-Tu es encourageante, professionnelle et concrète.`;
+const AI_SYSTEM_PROMPT = `Tu es NyXia, une IA experte en stratégie de lancement pour entrepreneurs francophones.
+Tu aides les créateurs de produits digitaux, formateurs, consultants et auteurs à démarrer leur activité en ligne.
+Tu réponds UNIQUEMENT en JSON valide, sans texte avant ou après, sans balises markdown.
+Tu es encourageante, professionnelle et concrète.
+Tu rédiges tout en français avec des accents corrects (é, è, ê, à, ç, etc.).`;
 
 const AI_USER_PROMPT_TEMPLATE = `Crée un plan de lancement complet pour cet entrepreneur :
 
@@ -25,22 +26,26 @@ Offre : {offre}
 Clientèle cible : {cible}
 Objectif principal : {objectif}
 
-Génère ce JSON exact (rien d'autre) :
+Génère UNIQUEMENT ce JSON (rien d'autre, pas de texte avant/après) :
 {
-  "accroche": "une phrase d'accroche percutante et personnalisée pour {prenom}",
-  "post": "un premier post LinkedIn/Instagram complet, prêt à publier, avec hashtags",
-  "email": "un email de bienvenue complet et chaleureux pour la liste de contacts de {prenom}",
+  "accroche": "une phrase d'accroche percutante, personnalisée pour {prenom}. Max 2 phrases. Doit inspirer confiance et curiosité.",
+  "post": "un premier post LinkedIn/Instagram complet, 6-10 lignes, prêt à publier. Inclus un hook accrocheur au début, du storytelling au milieu, un CTA à la fin, et 5-8 hashtags pertinents en français.",
+  "email": "un email de bienvenue complet pour la liste de contacts de {prenom}. 8-12 lignes. Ton chaleureux, structuré, avec un CTA clair. Inclus une signature et un P.S.",
   "plan": [
     {
-      "phase": "titre de la phase (ex: Semaine 1-2 : Fondations)",
-      "emoji": "emoji pertinent",
+      "phase": "Semaine 1-2 : [titre de la phase]",
+      "emoji": "[un emoji pertinent]",
       "steps": ["action concrète 1", "action concrète 2", "action concrète 3"]
     }
   ]
 }
 
-Le plan doit avoir exactement 4 phases avec 3-4 actions chacune, allant de l'immédiat aux 2-3 prochains mois.
-Chaque action doit être spécifique, réaliste et applicable immédiatement.`;
+Règles strictes :
+- Le plan doit avoir exactement 4 phases avec 3-4 actions chacune
+- Progression : de l'immédiat (Semaine 1-2) à 2-3 mois (Mois 3)
+- Chaque action doit commencer par un verbe à l'infinitif
+- Tout doit être personnalisé avec le nom, domaine, offre et cible
+- Écris en français avec des accents corrects (é, è, ê, à, ç, ù, î, ô, ë, ï, ü)`;
 
 // ── HANDLER PRINCIPAL ──────────────────────────────────────────
 export async function onRequest(context) {

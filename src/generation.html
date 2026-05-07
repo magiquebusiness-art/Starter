@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NyXia IA — Génération en cours</title>
+  <link rel="icon" type="image/png" href="images/NyXia-FavIcon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="nyxia.css" />
+  <style>
+    /* ── Layout génération ── */
+    .gen-page {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 100px 20px 40px;
+    }
+
+    .gen-card {
+      width: 100%;
+      max-width: 480px;
+      background: rgba(10, 13, 26, 0.80);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(123,92,255,0.20);
+      border-radius: 28px;
+      padding: 48px 36px;
+      box-shadow:
+        0 0 0 1px rgba(123,92,255,0.06),
+        0 40px 100px rgba(0,0,0,0.7),
+        0 0 80px rgba(123,92,255,0.07);
+      animation: nx-fade-up 0.6s ease, nx-breathe 6s ease-in-out infinite;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gen-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 10%; right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(123,92,255,0.5), rgba(79,163,255,0.3), transparent);
+    }
+
+    /* Progress dots */
+    .gen-progress {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 40px;
+    }
+
+    /* Titre */
+    .gen-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      font-weight: 600;
+      background: linear-gradient(135deg, #a78bfa, #4FA3FF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-align: center;
+    }
+
+    .gen-sub {
+      font-size: 13px;
+      color: var(--t4);
+      text-align: center;
+      margin-top: 8px;
+      margin-bottom: 32px;
+    }
+
+    /* Loading steps */
+    .gen-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .gen-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: rgba(5,8,16,0.6);
+      border: 1px solid rgba(123,92,255,0.07);
+      font-size: 13px;
+      color: var(--t4);
+      opacity: 0.45;
+      transition: all 0.35s ease;
+    }
+
+    .gen-step.active {
+      color: var(--t2);
+      border-color: rgba(123,92,255,0.3);
+      background: rgba(123,92,255,0.07);
+      opacity: 1;
+      box-shadow: 0 0 24px rgba(123,92,255,0.1);
+    }
+
+    .gen-step.done {
+      color: var(--green);
+      border-color: rgba(0,230,118,0.18);
+      background: rgba(0,230,118,0.04);
+      opacity: 1;
+    }
+
+    .gen-step-icon {
+      font-size: 15px;
+      width: 20px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .gen-step-status {
+      margin-left: auto;
+      font-size: 11px;
+    }
+
+    .gen-spinner {
+      width: 13px; height: 13px;
+      border: 1.5px solid rgba(123,92,255,0.2);
+      border-top-color: var(--p);
+      border-radius: 50%;
+      animation: nx-spin 0.7s linear infinite;
+      display: inline-block;
+    }
+
+    /* Error state */
+    .gen-error {
+      display: none;
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .gen-error.visible { display: block; }
+
+    .gen-error p {
+      color: var(--red);
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .gen-error .nx-btn-primary {
+      width: auto;
+      display: inline-flex;
+      padding: 12px 28px;
+    }
+
+    /* Spinner central */
+    .gen-spinner-big {
+      width: 48px; height: 48px;
+      border: 3px solid rgba(123,92,255,0.15);
+      border-top-color: var(--p);
+      border-radius: 50%;
+      animation: nx-spin 0.8s linear infinite;
+      margin: 0 auto 24px;
+      display: block;
+    }
+
+    @media (max-width: 480px) {
+      .gen-card { padding: 32px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fond étoilé -->
+  <canvas id="starry-canvas"></canvas>
+  <div class="nx-ambient"></div>
+
+  <!-- Logo fixe -->
+  <div class="nx-logo-fixed">
+    <img src="images/nyxia-avatar-circle.png" alt="NyXia" />
+    <span>NyXia IA</span>
+  </div>
+
+  <!-- Contenu principal -->
+  <div class="gen-page">
+    <div class="gen-card">
+
+      <!-- Progress dots -->
+      <div class="gen-progress" id="genProgress">
+        <div class="q-progress-dot done"></div>
+        <div class="q-progress-dot done"></div>
+        <div class="q-progress-dot active"></div>
+      </div>
+
+      <!-- État chargement -->
+      <div id="genLoading">
+        <div class="gen-spinner-big"></div>
+        <h2 class="gen-title">Je construis ton univers…</h2>
+        <p class="gen-sub">Quelques secondes, pas plus.</p>
+
+        <div class="gen-steps">
+          <div class="gen-step" id="step-site">
+            <span class="gen-step-icon">🌐</span>
+            <span>Création de ta page web</span>
+            <span class="gen-step-status">En attente</span>
+          </div>
+          <div class="gen-step" id="step-accroche">
+            <span class="gen-step-icon">✍️</span>
+            <span>Rédaction de ton accroche</span>
+            <span class="gen-step-status">En attente</span>
+          </div>
+          <div class="gen-step" id="step-post">
+            <span class="gen-step-icon">📱</span>
+            <span>Premier post réseaux sociaux</span>
+            <span class="gen-step-status">En attente</span>
+          </div>
+          <div class="gen-step" id="step-email">
+            <span class="gen-step-icon">📧</span>
+            <span>Email de bienvenue</span>
+            <span class="gen-step-status">En attente</span>
+          </div>
+          <div class="gen-step" id="step-visuel">
+            <span class="gen-step-icon">🖼️</span>
+            <span>Identité visuelle</span>
+            <span class="gen-step-status">En attente</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- État erreur -->
+      <div class="gen-error" id="genError">
+        <p id="genErrorMsg">Une erreur est survenue.</p>
+        <a href="questionnaire.html" class="nx-btn-primary">← Recommencer</a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/starry-bg.js"></script>
+  <script src="js/generation.js"></script>
+
+</body>
+</html>
