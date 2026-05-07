@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NyXia IA — Questionnaire</title>
+  <link rel="icon" type="image/png" href="images/NyXia-FavIcon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="nyxia.css" />
+  <style>
+    /* ── Layout questionnaire ── */
+    .q-page {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 100px 20px 40px;
+    }
+
+    .q-card {
+      width: 100%;
+      max-width: 520px;
+      background: rgba(10, 13, 26, 0.80);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(123,92,255,0.20);
+      border-radius: 28px;
+      padding: 44px 36px;
+      box-shadow:
+        0 0 0 1px rgba(123,92,255,0.06),
+        0 40px 100px rgba(0,0,0,0.7),
+        0 0 80px rgba(123,92,255,0.07);
+      animation: nx-fade-up 0.6s ease, nx-breathe 6s ease-in-out infinite;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .q-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 10%; right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(123,92,255,0.5), rgba(79,163,255,0.3), transparent);
+    }
+
+    /* Progress */
+    .q-progress {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 36px;
+    }
+
+    .q-progress-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: rgba(123,92,255,0.12);
+      border: 1px solid rgba(123,92,255,0.2);
+      transition: all 0.35s ease;
+    }
+
+    .q-progress-dot.active {
+      background: var(--p);
+      box-shadow: 0 0 10px rgba(123,92,255,0.8);
+      transform: scale(1.35);
+    }
+
+    .q-progress-dot.done {
+      background: rgba(0,230,118,0.35);
+      border-color: var(--green);
+    }
+
+    /* Screen system */
+    .q-screen { display: none; }
+    .q-screen.active { display: block; animation: nx-fade-up 0.4s ease; }
+
+    /* Block */
+    .q-block {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .q-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .q-num {
+      width: 28px; height: 28px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--p), var(--p2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(123,92,255,0.5);
+      margin-top: 2px;
+    }
+
+    .q-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .q-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--t2);
+    }
+
+    .q-hint {
+      font-size: 11px;
+      color: var(--t4);
+      font-style: italic;
+    }
+
+    .q-inputs {
+      display: flex;
+      gap: 10px;
+    }
+
+    .q-inputs .nx-input { flex: 1; }
+
+    .q-divider {
+      border: none;
+      border-top: 1px solid rgba(123,92,255,0.08);
+      margin: 8px 0;
+    }
+
+    /* Objectifs grid */
+    .objectif-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 8px;
+    }
+
+    .objectif-opt {
+      padding: 13px 13px;
+      border: 1px solid rgba(123,92,255,0.12);
+      border-radius: 16px;
+      background: rgba(5,8,16,0.6);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .objectif-opt:hover {
+      border-color: rgba(123,92,255,0.35);
+      background: rgba(123,92,255,0.07);
+    }
+
+    .objectif-opt.selected {
+      border-color: var(--p);
+      background: rgba(123,92,255,0.12);
+      box-shadow: 0 0 24px rgba(123,92,255,0.2), inset 0 0 24px rgba(123,92,255,0.04);
+    }
+
+    .obj-icon { font-size: 19px; }
+    .obj-label { font-size: 11.5px; font-weight: 600; color: var(--t2); line-height: 1.35; }
+
+    /* Boutons */
+    .q-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .q-btn-back {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 50px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--t2);
+      background: rgba(123,92,255,0.05);
+      transition: all 0.2s ease;
+      flex: 1;
+      text-decoration: none;
+    }
+
+    .q-btn-back:hover {
+      border-color: var(--border-hover);
+      background: rgba(123,92,255,0.12);
+      color: var(--t);
+    }
+
+    .q-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 32px;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(135deg, var(--p), var(--p2));
+      box-shadow: 0 0 28px rgba(123,92,255,0.45), 0 4px 20px rgba(123,92,255,0.3);
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .q-btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 50px rgba(123,92,255,0.7), 0 8px 30px rgba(123,92,255,0.4);
+    }
+
+    .q-btn-primary:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .q-card { padding: 32px 18px; }
+      .objectif-grid { grid-template-columns: 1fr; }
+      .q-inputs { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fond étoilé -->
+  <canvas id="starry-canvas"></canvas>
+  <div class="nx-ambient"></div>
+
+  <!-- Logo fixe -->
+  <div class="nx-logo-fixed">
+    <img src="images/nyxia-avatar-circle.png" alt="NyXia" />
+    <span>NyXia IA</span>
+  </div>
+
+  <!-- Contenu principal -->
+  <div class="q-page">
+    <div class="q-card">
+
+      <!-- Progress dots -->
+      <div class="q-progress" id="qProgress">
+        <div class="q-progress-dot done"></div>
+        <div class="q-progress-dot active"></div>
+        <div class="q-progress-dot"></div>
+      </div>
+
+      <!-- ══ ÉCRAN A : Questions 1 & 2 ══ -->
+      <div class="q-screen active" id="qScreen1">
+        <div class="q-block">
+          <div class="q-row">
+            <div class="q-num">1</div>
+            <div class="q-content">
+              <div class="q-label">Comment tu t'appelles, et ton domaine ?</div>
+              <div class="q-hint">ex : Sophie · coach en confiance en soi</div>
+              <div class="q-inputs">
+                <input class="nx-input" id="inputPrenom" placeholder="Ton prénom" />
+                <input class="nx-input" id="inputDomaine" placeholder="Ton domaine" />
+              </div>
+            </div>
+          </div>
+
+          <hr class="q-divider" />
+
+          <div class="q-row">
+            <div class="q-num">2</div>
+            <div class="q-content">
+              <div class="q-label">Qu'est-ce que tu veux vendre ou offrir ?</div>
+              <div class="q-hint">ex : programme en ligne, consultations, ebook</div>
+              <input class="nx-input" id="inputOffre" placeholder="Ton offre principale" />
+            </div>
+          </div>
+
+          <button class="q-btn-primary" id="btnQ1Next">Continuer →</button>
+        </div>
+      </div>
+
+      <!-- ══ ÉCRAN B : Questions 3 & 4 ══ -->
+      <div class="q-screen" id="qScreen2">
+        <div class="q-block">
+          <div class="q-row">
+            <div class="q-num">3</div>
+            <div class="q-content">
+              <div class="q-label">À qui ? Décris ta clientèle idéale.</div>
+              <div class="q-hint">ex : femmes qui veulent quitter leur emploi</div>
+              <input class="nx-input" id="inputCible" placeholder="Ta clientèle idéale" />
+            </div>
+          </div>
+
+          <hr class="q-divider" />
+
+          <div class="q-row">
+            <div class="q-num">4</div>
+            <div class="q-content">
+              <div class="q-label">Ton objectif numéro 1 en ce moment ?</div>
+              <div class="objectif-grid" id="objectifGrid">
+                <div class="objectif-opt" data-val="Générer mes premiers revenus en ligne">
+                  <span class="obj-icon">💰</span>
+                  <span class="obj-label">Générer mes premiers revenus</span>
+                </div>
+                <div class="objectif-opt" data-val="Me faire connaître">
+                  <span class="obj-icon">👁️</span>
+                  <span class="obj-label">Me faire connaître</span>
+                </div>
+                <div class="objectif-opt" data-val="Construire ma liste de contacts">
+                  <span class="obj-icon">📋</span>
+                  <span class="obj-label">Construire ma liste</span>
+                </div>
+                <div class="objectif-opt" data-val="Lancer ma première formation">
+                  <span class="obj-icon">🎓</span>
+                  <span class="obj-label">Lancer ma formation</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="q-actions">
+            <a href="index.html" class="q-btn-back">← Retour</a>
+            <button class="q-btn-primary" id="btnGenerate" disabled>
+              ✦ &nbsp;NyXia, construis mon univers
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/starry-bg.js"></script>
+  <script src="js/questionnaire.js"></script>
+
+</body>
+</html>

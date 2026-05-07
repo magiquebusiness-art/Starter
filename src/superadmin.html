@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="NyXia-FavIcon.png">
+<title>NyXia · Super Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#0F1C3F;--bg2:#1A2554;--bg3:#2A3A6E;--p:#7B5CFF;--p2:#5A6CFF;--p3:#4FA3FF;--g1:#3E2D7A;--g2:#2B245C;--glow:rgba(123,92,255,0.4);--t:#FFFFFF;--t2:#D6D9F0;--t3:#8891B8;--green:#00E676;--red:#ff6b6b;--r:14px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Outfit',sans-serif;background:var(--bg1);color:var(--t);line-height:1.65;min-height:100vh}
+button{font-family:'Space Grotesk',sans-serif;cursor:pointer}
+input,textarea,select{font-family:'Outfit',sans-serif}
+
+/* Header */
+.header{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;background:rgba(15,28,63,0.9);border-bottom:1px solid rgba(123,92,255,0.2);backdrop-filter:blur(10px)}
+.header-logo{display:flex;align-items:center;gap:12px}
+.header-logo img{width:40px;height:40px;border-radius:50%;filter:drop-shadow(0 0 10px rgba(123,92,255,0.5))}
+.header-logo h1{font-family:'Orbitron',monospace;font-size:18px;font-weight:700;letter-spacing:1px}
+.header-logo span{color:var(--p3);font-size:12px;font-weight:600;background:rgba(123,92,255,0.15);padding:4px 10px;border-radius:50px;margin-left:8px}
+.header-right{display:flex;align-items:center;gap:12px}
+.header-user{font-size:13px;color:var(--t2)}
+.btn-logout{padding:8px 16px;border-radius:8px;border:1px solid rgba(255,82,82,0.3);background:rgba(255,82,82,0.1);color:var(--red);font-size:12px;font-weight:600;transition:all .2s}
+.btn-logout:hover{background:rgba(255,82,82,0.2)}
+.btn-back{padding:8px 16px;border-radius:8px;border:1px solid rgba(123,92,255,0.3);background:rgba(123,92,255,0.1);color:var(--p3);font-size:12px;font-weight:600;transition:all .2s;text-decoration:none;display:flex;align-items:center;gap:6px}
+.btn-back:hover{background:rgba(123,92,255,0.2)}
+
+/* Main */
+.main{max-width:1200px;margin:0 auto;padding:24px}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:rgba(26,37,84,0.5);border:1px solid rgba(123,92,255,0.15);border-radius:16px;padding:20px;text-align:center}
+.stat-value{font-family:'Orbitron',monospace;font-size:32px;font-weight:700;color:var(--p3)}
+.stat-label{font-size:12px;color:var(--t3);margin-top:4px;text-transform:uppercase;letter-spacing:1px}
+
+/* Panel */
+.panel{background:rgba(26,37,84,0.5);border:1px solid rgba(123,92,255,0.15);border-radius:16px;padding:24px;margin-bottom:24px}
+.panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid rgba(123,92,255,0.1)}
+.panel-title{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;color:var(--t)}
+.panel-subtitle{font-size:12px;color:var(--t3);margin-top:2px}
+
+/* Form */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.5px}
+.field input,.field select{width:100%;padding:12px 14px;border-radius:10px;border:1px solid rgba(123,92,255,0.2);background:rgba(15,28,63,0.6);color:var(--t);font-size:14px;outline:none;transition:border-color .2s}
+.field input:focus,.field select:focus{border-color:var(--p)}
+.field input::placeholder{color:rgba(136,145,184,0.5)}
+.field-hint{font-size:11px;color:var(--t3);margin-top:2px}
+.form-actions{display:flex;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid rgba(123,92,255,0.1)}
+.btn-primary{padding:12px 24px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;font-size:14px;font-weight:700;transition:all .2s;box-shadow:0 0 20px rgba(123,92,255,0.3)}
+.btn-primary:hover{box-shadow:0 0 32px rgba(123,92,255,0.5);transform:translateY(-1px)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-secondary{padding:12px 24px;border-radius:10px;border:1px solid rgba(123,92,255,0.3);background:transparent;color:var(--t2);font-size:14px;font-weight:600;transition:all .2s}
+.btn-secondary:hover{background:rgba(123,92,255,0.1)}
+
+/* Table */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 16px;text-align:left;border-bottom:1px solid rgba(123,92,255,0.1)}
+th{font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;background:rgba(15,28,63,0.4)}
+td{font-size:13px;color:var(--t2)}
+tr:hover td{background:rgba(123,92,255,0.05)}
+.badge{display:inline-block;padding:4px 10px;border-radius:50px;font-size:10px;font-weight:700;text-transform:uppercase}
+.badge.pro{background:rgba(123,92,255,0.15);color:var(--p)}
+.badge.starter{background:rgba(79,163,255,0.15);color:var(--p3)}
+.badge.visionnaire{background:linear-gradient(135deg,rgba(123,92,255,0.2),rgba(79,163,255,0.2));color:#a78bfa}
+.badge.flipbook{background:linear-gradient(135deg,rgba(255,215,0,0.2),rgba(255,165,0,0.2));color:#FFD700}
+.badge.active{background:rgba(0,230,118,0.15);color:var(--green)}
+.badge.suspended{background:rgba(255,82,82,0.15);color:var(--red)}
+
+/* Actions */
+.action-btns{display:flex;gap:6px}
+.btn-icon{width:32px;height:32px;border-radius:8px;border:1px solid rgba(123,92,255,0.2);background:rgba(15,28,63,0.4);color:var(--t3);font-size:12px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.btn-icon:hover{border-color:rgba(123,92,255,0.4);color:var(--t)}
+.btn-icon.edit:hover{border-color:var(--p3);color:var(--p3)}
+.btn-icon.delete:hover{border-color:var(--red);color:var(--red);background:rgba(255,82,82,0.1)}
+.btn-icon.save{border-color:var(--green);color:var(--green);background:rgba(0,230,118,0.1)}
+
+/* Password */
+.password-wrap{position:relative}
+.password-wrap input{padding-right:40px}
+.password-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--t3);cursor:pointer;padding:4px;font-size:12px}
+.password-toggle:hover{color:var(--t)}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:none;align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(4px)}
+.modal-overlay.visible{display:flex}
+.modal{background:var(--bg2);border:1px solid rgba(123,92,255,0.2);border-radius:20px;padding:24px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-title{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700}
+.modal-close{width:32px;height:32px;border-radius:8px;border:1px solid rgba(255,82,82,0.2);background:transparent;color:var(--red);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+
+/* Messages */
+.msg{padding:12px 16px;border-radius:10px;font-size:13px;margin-bottom:16px;display:none}
+.msg.visible{display:block}
+.msg.success{background:rgba(0,230,118,0.1);border:1px solid rgba(0,230,118,0.3);color:var(--green)}
+.msg.error{background:rgba(255,82,82,0.1);border:1px solid rgba(255,82,82,0.3);color:var(--red)}
+
+/* Empty state */
+.empty{text-align:center;padding:40px 20px;color:var(--t3)}
+.empty-icon{font-size:48px;margin-bottom:12px;opacity:.5}
+
+/* Loading */
+.loading{text-align:center;padding:20px;color:var(--t3)}
+
+/* Password display */
+.pwd-code{font-family:monospace;font-size:11px;background:rgba(0,0,0,0.3);padding:2px 6px;border-radius:4px;color:#FFD700}
+.btn-copy-pwd{background:none;border:none;cursor:pointer;font-size:12px;margin-left:4px;opacity:0.7;transition:opacity .2s}
+.btn-copy-pwd:hover{opacity:1}
+
+/* Products checkboxes */
+.products-checkboxes{display:flex;flex-direction:column;gap:8px;padding:8px 0}
+.checkbox-label{display:flex;align-items:center;gap:8px;cursor:pointer;padding:8px 12px;background:rgba(123,92,255,0.1);border-radius:8px;border:1px solid rgba(123,92,255,0.2);transition:all .2s}
+.checkbox-label:hover{background:rgba(123,92,255,0.15)}
+.checkbox-label input[type="checkbox"]{width:18px;height:18px;accent-color:#7B5CFF}
+.checkbox-label span{font-size:14px}
+
+/* Responsive */
+@media(max-width:768px){
+  .header{padding:12px 16px}
+  .header-logo h1{font-size:14px}
+  .main{padding:16px}
+  .form-grid{grid-template-columns:1fr}
+  th,td{padding:10px 12px;font-size:12px}
+  .action-btns{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<div id="admin-login-screen" style="display:none;position:fixed;inset:0;z-index:9999;background:var(--bg1);align-items:center;justify-content:center">
+  <div style="background:var(--bg2);border:1px solid rgba(123,92,255,0.2);border-radius:20px;padding:40px;width:100%;max-width:400px;text-align:center">
+    <img src="NyXia-Logo.png" alt="Admin" style="width:60px;height:60px;border-radius:50%;margin-bottom:16px">
+    <h2 style="color:#fff;font-family:'Space Grotesk',sans-serif;margin-bottom:8px">Super Admin</h2>
+    <p style="color:var(--t3);font-size:13px;margin-bottom:24px">Connexion administrateur</p>
+    <div id="admin-login-error" style="display:none;padding:10px;border-radius:10px;background:rgba(255,82,82,0.1);border:1px solid rgba(255,82,82,0.3);color:var(--red);font-size:13px;margin-bottom:16px"></div>
+    <div style="text-align:left;margin-bottom:14px">
+      <label style="font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;display:block;margin-bottom:6px">Courriel</label>
+      <input type="email" id="admin-email" placeholder="admin@publication-web.com" style="width:100%;padding:12px;border-radius:10px;border:1px solid rgba(123,92,255,0.2);background:rgba(15,28,63,0.6);color:var(--t);font-family:'Outfit',sans-serif;font-size:14px;outline:none">
+    </div>
+    <div style="text-align:left;margin-bottom:20px">
+      <label style="font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;display:block;margin-bottom:6px">Mot de passe</label>
+      <input type="password" id="admin-password" placeholder="••••••••" style="width:100%;padding:12px;border-radius:10px;border:1px solid rgba(123,92,255,0.2);background:rgba(15,28,63,0.6);color:var(--t);font-family:'Outfit',sans-serif;font-size:14px;outline:none">
+    </div>
+    <button onclick="doAdminLogin()" id="admin-login-btn" style="width:100%;padding:14px;border-radius:50px;border:none;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 0 20px rgba(123,92,255,0.4)">Se connecter</button>
+  </div>
+</div>
+
+<div class="header">
+  <div class="header-logo">
+    <img src="NyXia-Logo.png" alt="NyXia">
+    <h1>NyXia</h1>
+    <span>Super Admin</span>
+  </div>
+  <div class="header-right">
+    <span class="header-user" id="user-name">Chargement...</span>
+    <a href="client.html" class="btn-back">← Dashboard</a>
+    <button class="btn-logout" onclick="logout()">Déconnexion</button>
+  </div>
+</div>
+
+<div class="main">
+  <!-- Messages -->
+  <div id="msg-success" class="msg success"></div>
+  <div id="msg-error" class="msg error"></div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-value" id="stat-clients">—</div>
+      <div class="stat-label">Clients Pro</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="stat-sites">—</div>
+      <div class="stat-label">Sites générés</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="stat-active">—</div>
+      <div class="stat-label">Comptes actifs</div>
+    </div>
+  </div>
+
+  <!-- Create Account -->
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">+ Créer un compte client</div>
+        <div class="panel-subtitle">Créez un nouveau compte avec un ou plusieurs produits</div>
+      </div>
+    </div>
+    <form id="create-form" onsubmit="return createAccount(event)">
+      <div class="form-grid">
+        <div class="field">
+          <label>Prénom *</label>
+          <input type="text" id="new-firstname" placeholder="Jean" required>
+        </div>
+        <div class="field">
+          <label>Nom *</label>
+          <input type="text" id="new-lastname" placeholder="Tremblay" required>
+        </div>
+        <div class="field">
+          <label>Courriel *</label>
+          <input type="email" id="new-email" placeholder="jean@exemple.com" required>
+        </div>
+        <div class="field">
+          <label>Mot de passe *</label>
+          <div class="password-wrap">
+            <input type="text" id="new-password" placeholder="MotDePasse123" required minlength="6">
+            <button type="button" class="password-toggle" onclick="togglePassword('new-password', this)">🙈</button>
+          </div>
+          <span class="field-hint">Min. 6 caractères - visible pour vous montrer au client</span>
+        </div>
+      </div>
+      <div class="field" style="margin-top:16px">
+        <label>Produits *</label>
+        <div class="products-checkboxes">
+          <label class="checkbox-label">
+            <input type="checkbox" id="new-pro-pro" value="pro">
+            <span>💎 Pro (CA$39/mois) — Générateur de sites + NyXia</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="new-pro-flipbook" value="flipbook">
+            <span>📚 Flipbook (€47) — Créateur de flipbooks</span>
+          </label>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn-primary" id="btn-create">Créer le compte</button>
+        <button type="reset" class="btn-secondary">Réinitialiser</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Stats Flipbook -->
+  <div class="stats-grid">
+    <div class="stat-card" style="border-color:rgba(255,215,0,0.3)">
+      <div class="stat-value" id="stat-flipbooks">—</div>
+      <div class="stat-label" style="color:#FFD700">Comptes Flipbook</div>
+    </div>
+    <div class="stat-card" style="border-color:rgba(255,215,0,0.3)">
+      <div class="stat-value" id="stat-fb-created">—</div>
+      <div class="stat-label" style="color:#FFD700">Flipbooks créés</div>
+    </div>
+  </div>
+
+  <!-- Accounts List -->
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">📋 Liste des comptes clients</div>
+        <div class="panel-subtitle">Cliquez sur ✏️ pour ajouter des produits à un compte existant</div>
+      </div>
+      <button class="btn-secondary" onclick="loadAccounts()">↻ Actualiser</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Courriel</th>
+            <th>Mot de passe</th>
+            <th>Produits</th>
+            <th>Statut</th>
+            <th>Créé le</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="accounts-body">
+          <tr><td colspan="6" class="loading">Chargement...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Modifier le compte</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <form id="edit-form" onsubmit="return saveEdit(event)">
+      <input type="hidden" id="edit-email-original">
+      <div class="form-grid">
+        <div class="field">
+          <label>Prénom</label>
+          <input type="text" id="edit-firstname">
+        </div>
+        <div class="field">
+          <label>Nom</label>
+          <input type="text" id="edit-lastname">
+        </div>
+        <div class="field">
+          <label>Courriel</label>
+          <input type="email" id="edit-email">
+        </div>
+        <div class="field">
+          <label>Nouveau mot de passe</label>
+          <div class="password-wrap">
+            <input type="text" id="edit-password" placeholder="Laisser vide pour ne pas changer">
+            <button type="button" class="password-toggle" onclick="togglePassword('edit-password', this)">🙈</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Produits</label>
+          <div class="products-checkboxes">
+            <label class="checkbox-label">
+              <input type="checkbox" id="edit-pro-pro" value="pro">
+              <span>💎 Pro (CA$39/mois)</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="edit-pro-flipbook" value="flipbook">
+              <span>📚 Flipbook (€47)</span>
+            </label>
+          </div>
+        </div>
+        <div class="field">
+          <label>Statut</label>
+          <select id="edit-status">
+            <option value="active">Actif</option>
+            <option value="suspended">Suspendu</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn-primary">Enregistrer</button>
+        <button type="button" class="btn-secondary" onclick="closeModal()">Annuler</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">⚠️ Confirmer la suppression</div>
+      <button class="modal-close" onclick="closeDeleteModal()">×</button>
+    </div>
+    <p style="margin-bottom:20px;color:var(--t2)">Voulez-vous vraiment supprimer le compte de <strong id="delete-name"></strong> ?</p>
+    <p style="margin-bottom:20px;color:var(--red);font-size:13px">Cette action est irréversible. Toutes les données du client seront perdues.</p>
+    <input type="hidden" id="delete-email">
+    <div class="form-actions">
+      <button class="btn-primary" style="background:linear-gradient(135deg,var(--red),#cc4444)" onclick="confirmDelete()">Supprimer définitivement</button>
+      <button class="btn-secondary" onclick="closeDeleteModal()">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const LS_TOKEN = 'nxc_tk';
+const LS_USER = 'nxc_u';
+let currentUser = null;
+let accounts = [];
+
+// Check auth on load
+document.addEventListener('DOMContentLoaded', () => {
+  checkAuth();
+});
+
+async function doAdminLogin() {
+  const email = document.getElementById('admin-email').value.trim();
+  const password = document.getElementById('admin-password').value.trim();
+  const btn = document.getElementById('admin-login-btn');
+  const errBox = document.getElementById('admin-login-error');
+  
+  if (!email || !password) {
+    errBox.textContent = 'Remplis tous les champs.';
+    errBox.style.display = 'block';
+    return;
+  }
+  
+  btn.disabled = true;
+  btn.textContent = 'Connexion...';
+  errBox.style.display = 'none';
+  
+  try {
+    const res = await fetch('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    
+    if (data.success && data.token) {
+      localStorage.setItem(LS_TOKEN, data.token);
+      localStorage.setItem(LS_USER, JSON.stringify({ email, name: 'Diane Boyer', role: 'superadmin' }));
+      document.getElementById('admin-login-screen').style.display = 'none';
+      document.querySelector('.header').style.display = 'flex';
+      document.querySelector('.main').style.display = 'block';
+      currentUser = { email, name: 'Diane Boyer', role: 'superadmin' };
+      document.getElementById('user-name').textContent = 'Diane Boyer';
+      loadStats();
+      loadAccounts();
+      loadFlipbookStats();
+    } else {
+      errBox.textContent = data.error || 'Accès refusé.';
+      errBox.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Se connecter';
+    }
+  } catch(e) {
+    errBox.textContent = 'Erreur de connexion.';
+    errBox.style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = 'Se connecter';
+  }
+}
+
+function checkAuth() {
+  const token = localStorage.getItem(LS_TOKEN);
+  const userStr = localStorage.getItem(LS_USER);
+  
+  if (!token || !userStr) {
+    document.getElementById('admin-login-screen').style.display = 'flex';
+    document.querySelector('.header').style.display = 'none';
+    document.querySelector('.main').style.display = 'none';
+    return;
+  }
+  
+  try {
+    currentUser = JSON.parse(userStr);
+  } catch(e) {
+    document.getElementById('admin-login-screen').style.display = 'flex';
+    document.querySelector('.header').style.display = 'none';
+    document.querySelector('.main').style.display = 'none';
+    return;
+  }
+  
+  if (!isSuperAdmin(currentUser)) {
+    alert('Accès refusé. Vous n\'êtes pas Super Admin.');
+    window.location.href = '/dashboard.html';
+    return;
+  }
+  
+  document.getElementById('user-name').textContent = currentUser.name || currentUser.email;
+  loadStats();
+  loadAccounts();
+  loadFlipbookStats();
+}
+
+function isSuperAdmin(user) {
+  const email = (user?.email || '').toLowerCase().trim();
+  const role = user?.role || '';
+  return role === 'superadmin' || role === 'admin' || email === 'dianeboyer@publication-web.com';
+}
+
+async function apiCall(endpoint, options = {}) {
+  const headers = {
+    'Content-Type': 'application/json',
+    ...options.headers
+  };
+  
+  const res = await fetch(endpoint, {
+    ...options,
+    headers
+  });
+  
+  return res.json();
+}
+
+async function loadStats() {
+  try {
+    const res = await apiCall('/api/admin/stats', { method: 'POST', body: JSON.stringify({ token: localStorage.getItem(LS_TOKEN) }) });
+    if (res.success) {
+      document.getElementById('stat-clients').textContent = res.stats.pro || 0;
+      document.getElementById('stat-sites').textContent = res.stats.sites || 0;
+      document.getElementById('stat-active').textContent = res.stats.active || res.stats.accounts || 0;
+    }
+  } catch(e) {
+    console.error('Stats error:', e);
+  }
+}
+
+async function loadAccounts() {
+  const tbody = document.getElementById('accounts-body');
+  tbody.innerHTML = '<tr><td colspan="6" class="loading">Chargement...</td></tr>';
+  
+  try {
+    const res = await apiCall('/api/admin/accounts', { method: 'POST', body: JSON.stringify({ token: localStorage.getItem(LS_TOKEN) }) });
+    if (res.success) {
+      accounts = res.accounts || [];
+      renderAccounts();
+      loadStats();
+    } else {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty">Erreur: ' + (res.error || 'Impossible de charger') + '</td></tr>';
+    }
+  } catch(e) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">Erreur de connexion</td></tr>';
+  }
+}
+
+function renderAccounts() {
+  const tbody = document.getElementById('accounts-body');
+  
+  if (accounts.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty"><div class="empty-icon">📭</div>Aucun compte client</td></tr>';
+    return;
+  }
+  
+  tbody.innerHTML = accounts.map(acc => {
+    // Générer les badges de produits
+    const products = acc.products || (acc.plan ? [acc.plan] : []);
+    const productBadges = products.map(p => {
+      if (p === 'pro') return '<span class="badge pro">Pro</span>';
+      if (p === 'flipbook') return '<span class="badge flipbook" style="background:linear-gradient(135deg,#FFD700,#FFA500);color:#1a1a2e">Flipbook</span>';
+      return '<span class="badge">' + p + '</span>';
+    }).join(' ');
+    
+    // Bouton rapide pour ajouter un produit manquant
+    let quickAction = '';
+    if (!products.includes('pro') && !products.includes('flipbook')) {
+      // Aucun produit - proposer d'ajouter
+      quickAction = `<button class="btn-icon" style="background:rgba(123,92,255,0.2)" title="Ajouter un produit" onclick="openEdit('${acc.email}')">➕</button>`;
+    } else if (!products.includes('pro')) {
+      // A Flipbook mais pas Pro
+      quickAction = `<button class="btn-icon" style="background:rgba(123,92,255,0.2);border-color:#7B5CFF" title="Ajouter Pro" onclick="quickAddProduct('${acc.email}', 'pro')">💎+</button>`;
+    } else if (!products.includes('flipbook')) {
+      // A Pro mais pas Flipbook
+      quickAction = `<button class="btn-icon" style="background:rgba(255,215,0,0.2);border-color:#FFD700;color:#FFD700" title="Ajouter Flipbook" onclick="quickAddProduct('${acc.email}', 'flipbook')">📚+</button>`;
+    }
+    
+    // Mot de passe avec bouton copier
+    const pwd = acc.password || '—';
+    const pwdDisplay = pwd !== '—' 
+      ? `<code class="pwd-code" title="${pwd}">${pwd.length > 12 ? pwd.substring(0,12) + '...' : pwd}</code><button class="btn-copy-pwd" onclick="copyPassword('${pwd}', this)" title="Copier">📋</button>`
+      : '—';
+    
+    return `
+    <tr>
+      <td><strong>${acc.name || '—'}</strong></td>
+      <td>${acc.email}</td>
+      <td>${pwdDisplay}</td>
+      <td>${productBadges || '<span class="badge starter">Aucun</span>'} ${quickAction}</td>
+      <td><span class="badge ${acc.status || 'active'}">${acc.status === 'suspended' ? 'Suspendu' : 'Actif'}</span></td>
+      <td>${formatDate(acc.createdAt)}</td>
+      <td>
+        <div class="action-btns">
+          <button class="btn-icon edit" title="Modifier" onclick="openEdit('${acc.email}')">✏️</button>
+          <button class="btn-icon delete" title="Supprimer" onclick="openDelete('${acc.email}', '${acc.name || acc.email}')">🗑️</button>
+        </div>
+      </td>
+    </tr>
+  `}).join('');
+}
+
+function copyPassword(pwd, btn) {
+  navigator.clipboard.writeText(pwd).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = '✓';
+    setTimeout(() => btn.textContent = orig, 1000);
+  });
+}
+
+// Ajout rapide d'un produit à un compte existant
+async function quickAddProduct(email, product) {
+  const acc = accounts.find(a => a.email === email);
+  if (!acc) return;
+  
+  const products = acc.products || (acc.plan ? [acc.plan] : []);
+  if (products.includes(product)) return; // Déjà présent
+  
+  const newProducts = [...products, product];
+  const productName = product === 'pro' ? 'Pro' : 'Flipbook';
+  
+  if (!confirm(`Ajouter ${productName} au compte de ${acc.name || email} ?`)) return;
+  
+  hideMessages();
+  
+  try {
+    const res = await apiCall('/api/admin/accounts/update', {
+      method: 'POST',
+      body: JSON.stringify({ token: localStorage.getItem(LS_TOKEN), email, products: newProducts })
+    });
+    
+    if (res.success) {
+      showSuccess(`${productName} ajouté avec succès à ${acc.name || email}`);
+      loadAccounts();
+      loadFlipbookStats();
+      loadStats();
+    } else {
+      showError(res.error || 'Erreur lors de l\'ajout');
+    }
+  } catch(e) {
+    showError('Erreur de connexion');
+  }
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '—';
+  const d = new Date(dateStr);
+  return d.toLocaleDateString('fr-CA', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+async function createAccount(e) {
+  e.preventDefault();
+  
+  const btn = document.getElementById('btn-create');
+  const firstname = document.getElementById('new-firstname').value.trim();
+  const lastname = document.getElementById('new-lastname').value.trim();
+  const email = document.getElementById('new-email').value.trim();
+  const password = document.getElementById('new-password').value;
+  
+  // Récupérer les produits cochés
+  const products = [];
+  if (document.getElementById('new-pro-pro').checked) products.push('pro');
+  if (document.getElementById('new-pro-flipbook').checked) products.push('flipbook');
+  
+  if (!firstname || !lastname || !email || !password) {
+    showError('Tous les champs sont requis');
+    return false;
+  }
+  
+  if (products.length === 0) {
+    showError('Sélectionnez au moins un produit');
+    return false;
+  }
+  
+  if (password.length < 6) {
+    showError('Le mot de passe doit avoir au moins 6 caractères');
+    return false;
+  }
+  
+  btn.disabled = true;
+  btn.textContent = 'Création...';
+  hideMessages();
+  
+  try {
+    const res = await apiCall('/api/admin/accounts/create', {
+      method: 'POST',
+      body: JSON.stringify({ token: localStorage.getItem(LS_TOKEN), name: firstname + ' ' + lastname, email, password, products })
+    });
+    
+    if (res.success) {
+      const productNames = products.map(p => p === 'pro' ? 'Pro' : 'Flipbook').join(' + ');
+      showSuccess('Compte créé avec succès pour ' + firstname + ' ' + lastname + ' (' + productNames + ')');
+      document.getElementById('create-form').reset();
+      loadAccounts();
+      loadFlipbookStats();
+      loadStats();
+    } else {
+      console.error('Erreur création compte:', res);
+      showError(res.error || 'Erreur lors de la création');
+    }
+  } catch(e) {
+    console.error('Exception création compte:', e);
+    showError('Erreur de connexion: ' + e.message);
+  }
+  
+  btn.disabled = false;
+  btn.textContent = 'Créer le compte';
+  return false;
+}
+
+async function loadFlipbookStats() {
+  try {
+    const res = await apiCall('/api/admin/accounts', { method: 'POST', body: JSON.stringify({ token: localStorage.getItem(LS_TOKEN) }) });
+    if (res.success) {
+      const accounts = res.accounts || [];
+      // Compter les comptes qui ont le produit flipbook (dans products OU plan flipbook)
+      const flipbookAccounts = accounts.filter(a => {
+        const products = a.products || (a.plan ? [a.plan] : []);
+        return products.includes('flipbook');
+      });
+      document.getElementById('stat-flipbooks').textContent = flipbookAccounts.length;
+      // Compter les flipbooks créés dans la DB D1 serait idéal, mais pour l'instant on utilise le nombre de comptes
+      document.getElementById('stat-fb-created').textContent = flipbookAccounts.length + ' comptes';
+    }
+  } catch(e) {}
+}
+
+function openEdit(email) {
+  const acc = accounts.find(a => a.email === email);
+  if (!acc) return;
+  
+  const nameParts = (acc.name || '').split(' ');
+  document.getElementById('edit-firstname').value = nameParts[0] || '';
+  document.getElementById('edit-lastname').value = nameParts.slice(1).join(' ') || '';
+  document.getElementById('edit-email').value = acc.email;
+  document.getElementById('edit-email-original').value = acc.email;
+  document.getElementById('edit-password').value = acc.password || '';
+  document.getElementById('edit-status').value = acc.status || 'active';
+  
+  // Produits
+  const products = acc.products || (acc.plan ? [acc.plan] : []);
+  document.getElementById('edit-pro-pro').checked = products.includes('pro');
+  document.getElementById('edit-pro-flipbook').checked = products.includes('flipbook');
+  
+  document.getElementById('edit-modal').classList.add('visible');
+}
+
+function closeModal() {
+  document.getElementById('edit-modal').classList.remove('visible');
+}
+
+async function saveEdit(e) {
+  e.preventDefault();
+  hideMessages();
+  
+  const originalEmail = document.getElementById('edit-email-original').value;
+  const firstname = document.getElementById('edit-firstname').value.trim();
+  const lastname = document.getElementById('edit-lastname').value.trim();
+  const email = document.getElementById('edit-email').value.trim();
+  const password = document.getElementById('edit-password').value;
+  const status = document.getElementById('edit-status').value;
+  
+  // Récupérer les produits cochés
+  const products = [];
+  if (document.getElementById('edit-pro-pro').checked) products.push('pro');
+  if (document.getElementById('edit-pro-flipbook').checked) products.push('flipbook');
+  
+  if (products.length === 0) {
+    showError('Sélectionnez au moins un produit');
+    return false;
+  }
+  
+  const data = {
+    email: originalEmail,
+    name: firstname + ' ' + lastname,
+    status,
+    products
+  };
+  
+  if (email !== originalEmail) {
+    data.newEmail = email;
+  }
+  
+  if (password) {
+    data.password = password;
+  }
+  
+  data.token = localStorage.getItem(LS_TOKEN);
+  
+  try {
+    const res = await apiCall('/api/admin/accounts/update', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+    
+    console.log('Update response:', res);
+    
+    if (res.success) {
+      showSuccess('Compte modifié avec succès');
+      closeModal();
+      loadAccounts();
+      loadFlipbookStats();
+      loadStats();
+    } else {
+      showError(res.error || 'Erreur lors de la modification');
+    }
+  } catch(e) {
+    console.error('Update error:', e);
+    showError('Erreur de connexion: ' + e.message);
+  }
+  
+  return false;
+}
+
+function openDelete(email, name) {
+  document.getElementById('delete-email').value = email;
+  document.getElementById('delete-name').textContent = name;
+  document.getElementById('delete-modal').classList.add('visible');
+}
+
+function closeDeleteModal() {
+  document.getElementById('delete-modal').classList.remove('visible');
+}
+
+async function confirmDelete() {
+  const email = document.getElementById('delete-email').value;
+  hideMessages();
+  
+  try {
+    const res = await apiCall('/api/admin/accounts/delete', {
+      method: 'POST',
+      body: JSON.stringify({ token: localStorage.getItem(LS_TOKEN), email })
+    });
+    
+    if (res.success) {
+      showSuccess('Compte supprimé avec succès');
+      closeDeleteModal();
+      loadAccounts();
+    } else {
+      showError(res.error || 'Erreur lors de la suppression');
+    }
+  } catch(e) {
+    showError('Erreur de connexion');
+  }
+}
+
+function togglePassword(inputId, btn) {
+  const input = document.getElementById(inputId);
+  if (input.type === 'password') {
+    input.type = 'text';
+    btn.textContent = '👁️';
+  } else {
+    input.type = 'text'; // Keep visible for admin
+    btn.textContent = '🙈';
+  }
+}
+
+function showSuccess(msg) {
+  const el = document.getElementById('msg-success');
+  el.textContent = msg;
+  el.classList.add('visible');
+  setTimeout(() => el.classList.remove('visible'), 5000);
+}
+
+function showError(msg) {
+  const el = document.getElementById('msg-error');
+  el.textContent = msg;
+  el.classList.add('visible');
+  setTimeout(() => el.classList.remove('visible'), 5000);
+}
+
+function hideMessages() {
+  document.getElementById('msg-success').classList.remove('visible');
+  document.getElementById('msg-error').classList.remove('visible');
+}
+
+function logout() {
+  localStorage.removeItem(LS_TOKEN);
+  localStorage.removeItem(LS_USER);
+  document.getElementById('admin-login-screen').style.display = 'flex';
+  document.querySelector('.header').style.display = 'none';
+  document.querySelector('.main').style.display = 'none';
+}
+</script>
+
+</body>
+</html>

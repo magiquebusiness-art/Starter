@@ -1,0 +1,11 @@
+name = "starter"
+pages_build_output_dir = "src"
+compatibility_date = "2025-04-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[kv_namespaces]]
+binding = "USERS_KV"
+id = "cac8900ddf004d459b654dbb640a1f9c"
+
+[vars]
+ADMIN_EMAIL = "dianeboyer@publication-web.com"
